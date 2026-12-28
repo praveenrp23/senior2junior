@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Senior2Junior | UCE BIT Campus Buy & Sell</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="nav-content">
+      <h1 class="logo">Senior<span>2</span>Junior</h1>
+      <button id="openSellModal" class="btn-sell">+ Sell Item</button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="container">
+    <!-- Search Bar -->
+    <div class="search-box">
+      <input
+        type="text"
+        id="searchInput"
+        placeholder="Search books, calculator, lab coat, cycle..."
+      />
+    </div>
+
+    <!-- Category Filter Chips -->
+    <div class="categories" id="categoryFilters">
+      <button class="chip active" data-category="All">All</button>
+      <button class="chip" data-category="Books">Books</button>
+      <button class="chip" data-category="Lab Gear">Lab Gear</button>
+      <button class="chip" data-category="Gadgets">Gadgets</button>
+      <button class="chip" data-category="Hostel">Hostel</button>
+      <button class="chip" data-category="Cycle">Cycle</button>
+    </div>
+
+    <!-- Items Grid -->
+    <section id="itemsGrid" class="items-grid">
+      <!-- Cards will be loaded dynamically by app.js -->
+    </section>
+
+    <!-- Trust Disclaimer -->
+    <footer class="footer">
+      <p>Only for UCE BIT Campus students. Meet in public campus spots (Main Block / Canteen) to inspect & pay safely.</p>
+    </footer>
+  </main>
+
+  <!-- Post an Ad Modal -->
+  <div id="sellModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Post an Item</h2>
+        <button id="closeSellModal" class="close-btn">&times;</button>
+      </div>
+      <form id="sellForm">
+        <input type="text" id="itemTitle" placeholder="Item Name (e.g., Casio fx-991EX)" required />
+        <input type="number" id="itemPrice" placeholder="Price (₹)" min="1" required />
+
+        <select id="itemCategory" required>
+          <option value="" disabled selected>Select Category</option>
+          <option value="Books">Books</option>
+          <option value="Lab Gear">Lab Gear</option>
+          <option value="Gadgets">Gadgets</option>
+          <option value="Hostel">Hostel</option>
+          <option value="Cycle">Cycle</option>
+        </select>
+
+        <select id="itemCondition" required>
+          <option value="" disabled selected>Condition</option>
+          <option value="New">New / Unused</option>
+          <option value="Like New">Like New</option>
+          <option value="Gently Used">Gently Used</option>
+        </select>
+
+        <input type="text" id="sellerName" placeholder="Your Name & Dept/Year (e.g., Ravi - CSE 3rd Yr)" required />
+        <input type="tel" id="sellerPhone" placeholder="WhatsApp Number (10 digits)" pattern="[0-9]{10}" required />
+        <input type="url" id="itemImage" placeholder="Image URL (Optional)" />
+        <textarea id="itemDesc" rows="3" placeholder="Short description (optional)..."></textarea>
+
+        <button type="submit" class="btn-submit">Post Ad Now</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
