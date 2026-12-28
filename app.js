@@ -1,56 +1,33 @@
-// 1. Default sample items (first time open pannumbodhu kaatum)
-const defaultItems = [
-  {
-    id: 1,
-    title: "Casio fx-991EX Scientific Calculator",
-    price: 750,
-    category: "Gadgets",
-    condition: "Like New",
-    seller: "Karthik - CSE 3rd Yr",
-    phone: "9876543210",
-    image: "https://images.unsplash.com/photo-1587145820266-a5951ee6f620?w=600&q=80",
-    desc: "Used for 2 semesters. Works perfectly with box."
-  },
-  {
-    id: 2,
-    title: "Mini Drafter + Drawing Board Clip",
-    price: 400,
-    category: "Lab Gear",
-    condition: "Gently Used",
-    seller: "Arun - Mech 2nd Yr",
-    phone: "9123456780",
-    image: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=600&q=80",
-    desc: "Good condition, useful for EG lab."
-  },
-  {
-    id: 3,
-    title: "Engineering Mathematics I & II Books",
-    price: 350,
-    category: "Books",
-    condition: "Gently Used",
-    seller: "Divya - ECE 3rd Yr",
-    phone: "9000012345",
-    image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=600&q=80",
-    desc: "Clean pages, no missing sheets."
-  },
-  {
-    id: 4,
-    title: "Prestige Electric Kettle (1.5L)",
-    price: 550,
-    category: "Hostel",
-    condition: "Like New",
-    seller: "Surya - IT 4th Yr",
-    phone: "9988776655",
-    image: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=600&q=80",
-    desc: "Leaving hostel, working condition."
-  }
-];
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  onSnapshot,
+  query,
+  orderBy,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// 2. Load items from localStorage (illana defaultItems use pannu)
-let items = JSON.parse(localStorage.getItem("senior2junior_items")) || defaultItems;
+// 1. Firebase Config
+const firebaseConfig = {
+  apiKey: "AIzaSyBAtCevDa0j0ghSSJdczMQZgSVkPhE620k",
+  authDomain: "senior2junior-1e782.firebaseapp.com",
+  projectId: "senior2junior-1e782",
+  storageBucket: "senior2junior-1e782.firebasestorage.app",
+  messagingSenderId: "1089002245998",
+  appId: "1:1089002245998:web:502369e15cd53f4b383b7f"
+};
+
+// 2. Initialize Firebase & Firestore
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const itemsCol = collection(db, "items");
+
+// 3. State & DOM Elements
+let items = [];
 let activeCategory = "All";
 
-// 3. DOM Elements
 const itemsGrid = document.getElementById("itemsGrid");
 const searchInput = document.getElementById("searchInput");
 const categoryChips = document.querySelectorAll(".chip");
@@ -59,21 +36,35 @@ const openSellModal = document.getElementById("openSellModal");
 const closeSellModal = document.getElementById("closeSellModal");
 const sellForm = document.getElementById("sellForm");
 
-// 4. Render Items Function
+// 4. Real-Time Listener (Database-la item add aana udane live-ah update aagum)
+const q = query(itemsCol, orderBy("createdAt", "desc"));
+onSnapshot(
+  q,
+  (snapshot) => {
+    items = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+    renderItems();
+  },
+  (error) => {
+    console.error("Firestore error:", error);
+    itemsGrid.innerHTML = `<p style="color:#ef4444; grid-column:1/-1; text-align:center; padding:24px 0;">Database connect aagala. Console (F12) error check pannu.</p>`;
+  }
+);
+
+// 5. Render Items
 function renderItems() {
-  const query = searchInput.value.toLowerCase().trim();
+  const searchTerm = searchInput.value.toLowerCase().trim();
 
   const filtered = items.filter((item) => {
     const matchCategory = activeCategory === "All" || item.category === activeCategory;
     const matchSearch =
-      item.title.toLowerCase().includes(query) ||
-      item.category.toLowerCase().includes(query) ||
-      item.seller.toLowerCase().includes(query);
+      item.title.toLowerCase().includes(searchTerm) ||
+      item.category.toLowerCase().includes(searchTerm) ||
+      item.seller.toLowerCase().includes(searchTerm);
     return matchCategory && matchSearch;
   });
 
   if (filtered.length === 0) {
-    itemsGrid.innerHTML = `<p style="color:#64748b; grid-column:1/-1; text-align:center; padding:24px 0;">No items found. Try another search or post the first ad!</p>`;
+    itemsGrid.innerHTML = `<p style="color:#64748b; grid-column:1/-1; text-align:center; padding:24px 0;">No items yet. Click "+ Sell Item" to post the first ad!</p>`;
     return;
   }
 
@@ -109,7 +100,7 @@ function renderItems() {
     .join("");
 }
 
-// 5. Category Filter Click
+// 6. Category & Search Listeners
 categoryChips.forEach((chip) => {
   chip.addEventListener("click", () => {
     categoryChips.forEach((c) => c.classList.remove("active"));
@@ -119,47 +110,42 @@ categoryChips.forEach((chip) => {
   });
 });
 
-// 6. Search Input Live Filter
 searchInput.addEventListener("input", renderItems);
 
-// 7. Open / Close Modal
-openSellModal.addEventListener("click", () => {
-  sellModal.classList.remove("hidden");
-});
-
-closeSellModal.addEventListener("click", () => {
-  sellModal.classList.add("hidden");
-});
-
+// 7. Modal Controls
+openSellModal.addEventListener("click", () => sellModal.classList.remove("hidden"));
+closeSellModal.addEventListener("click", () => sellModal.classList.add("hidden"));
 sellModal.addEventListener("click", (e) => {
-  if (e.target === sellModal) {
+  if (e.target === sellModal) sellModal.classList.add("hidden");
+});
+
+// 8. Submit New Item to Firestore
+sellForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const submitBtn = sellForm.querySelector(".btn-submit");
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Posting...";
+
+  try {
+    await addDoc(itemsCol, {
+      title: document.getElementById("itemTitle").value.trim(),
+      price: Number(document.getElementById("itemPrice").value),
+      category: document.getElementById("itemCategory").value,
+      condition: document.getElementById("itemCondition").value,
+      seller: document.getElementById("sellerName").value.trim(),
+      phone: document.getElementById("sellerPhone").value.trim(),
+      image: document.getElementById("itemImage").value.trim(),
+      desc: document.getElementById("itemDesc").value.trim(),
+      createdAt: serverTimestamp()
+    });
+
+    sellForm.reset();
     sellModal.classList.add("hidden");
+  } catch (err) {
+    console.error("Add item error:", err);
+    alert("Item post panna mudiyala. Console (F12) check pannu.");
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Post Ad Now";
   }
 });
-
-// 8. Submit New Item Form
-sellForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-
-  const newItem = {
-    id: Date.now(),
-    title: document.getElementById("itemTitle").value.trim(),
-    price: Number(document.getElementById("itemPrice").value),
-    category: document.getElementById("itemCategory").value,
-    condition: document.getElementById("itemCondition").value,
-    seller: document.getElementById("sellerName").value.trim(),
-    phone: document.getElementById("sellerPhone").value.trim(),
-    image: document.getElementById("itemImage").value.trim(),
-    desc: document.getElementById("itemDesc").value.trim()
-  };
-
-  items.unshift(newItem); // Put newest item on top
-  localStorage.setItem("senior2junior_items", JSON.stringify(items));
-
-  sellForm.reset();
-  sellModal.classList.add("hidden");
-  renderItems();
-});
-
-// Initial Load
-renderItems();
