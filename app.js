@@ -59,6 +59,15 @@ openModalBtn.addEventListener("click", () => {
   sellModal.setAttribute("aria-hidden", "false");
 });
 
+const heroSellBtn = document.getElementById("heroSellBtn");
+if (heroSellBtn) {
+  heroSellBtn.addEventListener("click", () => {
+    sellModal.classList.remove("hidden");
+    sellModal.setAttribute("aria-hidden", "false");
+  });
+}
+
+
 const closeModal = () => {
   sellModal.classList.add("hidden");
   sellModal.setAttribute("aria-hidden", "true");
@@ -172,9 +181,8 @@ function renderItems() {
     return matchesCat && matchesSearch;
   });
 
-  itemCount.textContent = `${filtered.length} ${
-    filtered.length === 1 ? "item" : "items"
-  } available`;
+  itemCount.textContent = `${filtered.length} ${filtered.length === 1 ? "item" : "items"
+    } available`;
 
   if (filtered.length === 0) {
     productGrid.innerHTML = "";
@@ -208,11 +216,10 @@ function renderItems() {
           <div class="card-body">
             <div class="card-price">₹${Number(item.price).toLocaleString("en-IN")}</div>
             <h3 class="card-title">${escapeHtml(item.title)}</h3>
-            ${
-              item.desc
-                ? `<p class="card-desc">${escapeHtml(item.desc)}</p>`
-                : ""
-            }
+            ${item.desc
+          ? `<p class="card-desc">${escapeHtml(item.desc)}</p>`
+          : ""
+        }
             <p class="card-seller">
               ${escapeHtml(item.sellerName)} • ${escapeHtml(item.dept)} (${escapeHtml(item.year)})
             </p>
@@ -289,9 +296,10 @@ sellForm.addEventListener("submit", async (e) => {
   }
 
   if (!/^8100\d{8}$/.test(rollNumber)) {
-    alert("Please enter a valid 12-digit UCE BIT Campus Roll Number starting with 8100.");
+    alert("Please enter a valid 12-digit Campus Roll Number starting with 8100.");
     return;
   }
+
 
   if (!/^\d{10}$/.test(phone)) {
     alert("Please enter a valid 10-digit WhatsApp number.");

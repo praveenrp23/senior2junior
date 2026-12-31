@@ -3,59 +3,91 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Senior2Junior — UCE BIT Campus Marketplace</title>
+  <title>Senior2Junior — Campus Student Marketplace</title>
+  <link rel="icon" type="image/svg+xml" href="./senior2junior-logo.svg?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Bold modern geometric font (very close to Pinterest's clean display feel) -->
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Sticky Navbar -->
+  <!-- Big Pinterest-style Sticky Header -->
   <header class="navbar">
     <div class="container nav-content">
       <a href="#" class="brand">
-        Senior<span>2</span>Junior
+        <img src="senior2junior-logo.svg" alt="Senior2Junior logo" class="brand-logo" />
+        <span class="brand-text">Senior<span>2</span>Junior</span>
       </a>
+
+      <div class="search-wrapper nav-search">
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search books, calculator, drafter, cycle, lab coat..."
+        />
+      </div>
+
+      <nav class="nav-links">
+        <a href="#feedSection" class="nav-link">Explore</a>
+        <a href="#howItWorks" class="nav-link">How it Works</a>
+      </nav>
+
       <button id="openModalBtn" class="btn btn-primary">+ Sell Item</button>
     </div>
   </header>
 
   <main class="container main-content">
     <!-- Hero / Introduction Section -->
-    <section class="hero">
-      <span class="hero-badge">UCE BIT Campus Exclusive</span>
-      <h1 class="hero-title">Buy & Sell Campus Essentials Directly</h1>
-      <p class="hero-subtitle">
-        A student-to-student marketplace connecting <strong>seniors</strong> who want to sell unused books, lab gear, cycles & hostel items with <strong>juniors</strong> looking for them at lower prices.
-      </p>
-      <div class="hero-steps">
-        <div class="step-pill"><strong>1.</strong> Browse or Search</div>
-        <div class="step-pill"><strong>2.</strong> Chat on WhatsApp</div>
-        <div class="step-pill"><strong>3.</strong> Meet & Exchange on Campus</div>
+    <section class="hero" id="howItWorks">
+      <div class="hero-left">
+        <span class="hero-badge">Independent Student Initiative</span>
+        <h1 class="hero-title">Pass it on.<br />Save money on campus.</h1>
+        <p class="hero-subtitle">
+          A student-to-student marketplace connecting <strong>seniors</strong> selling unused books, lab gear, cycles & hostel items with <strong>juniors</strong> who need them at lower prices.
+        </p>
+        <div class="hero-actions">
+          <button id="heroSellBtn" class="btn btn-primary btn-lg">Start Selling</button>
+          <a href="#feedSection" class="btn btn-secondary btn-lg">Browse Items</a>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="step-card step-1">
+          <span class="step-num">01</span>
+          <h3>Browse or Search</h3>
+          <p>Filter by category, dept, or price in seconds.</p>
+        </div>
+        <div class="step-card step-2">
+          <span class="step-num">02</span>
+          <h3>Chat on WhatsApp</h3>
+          <p>Message the seller directly with one tap.</p>
+        </div>
+        <div class="step-card step-3">
+          <span class="step-num">03</span>
+          <h3>Meet on Campus</h3>
+          <p>Inspect the item in person & exchange safely.</p>
+        </div>
       </div>
     </section>
 
-    <!-- Search & Category Filters -->
-    <section class="controls">
-      <div class="search-wrapper">
-        <input
-          type="text"
-          id="searchInput"
-          class="search-input"
-          placeholder="Search books, calculator, drafter, cycle, or dept..."
-        />
-      </div>
-
+    <!-- Category Filters (Expanded) -->
+    <section class="controls" id="feedSection">
       <div class="category-chips" id="categoryChips">
         <button class="chip active" data-category="All">All</button>
-        <button class="chip" data-category="Books">Books</button>
-        <button class="chip" data-category="Lab Gear">Lab Gear</button>
-        <button class="chip" data-category="Gadgets">Gadgets</button>
-        <button class="chip" data-category="Hostel">Hostel</button>
-        <button class="chip" data-category="Cycle">Cycle</button>
+        <button class="chip" data-category="Books & Notes">Books & Notes</button>
+        <button class="chip" data-category="Calculators & Gadgets">Calculators & Gadgets</button>
+        <button class="chip" data-category="Lab Gear & Aprons">Lab Gear & Aprons</button>
+        <button class="chip" data-category="Drawing & Drafters">Drawing & Drafters</button>
+        <button class="chip" data-category="Hostel Essentials">Hostel Essentials</button>
+        <button class="chip" data-category="Bicycles">Bicycles</button>
+        <button class="chip" data-category="Sports & Fitness">Sports & Fitness</button>
+        <button class="chip" data-category="Stationery">Stationery</button>
+        <button class="chip" data-category="Other">Other</button>
       </div>
     </section>
 
@@ -77,9 +109,9 @@
   <footer class="footer">
     <div class="container">
       <p class="disclaimer">
-        <strong>Campus Safety Note:</strong> Senior2Junior only connects UCE BIT Campus students. There is no delivery or logistics—please meet in common campus spots (Admin Block / Canteen), inspect items thoroughly before paying, and exchange directly. Senior2Junior is not responsible for disputes or losses.
+        <strong>Campus Safety Note:</strong> Senior2Junior is an independent student-run platform that only connects students on campus. There is no delivery or logistics—please meet in common campus spots, inspect items thoroughly before paying, and exchange directly. Senior2Junior is not responsible for disputes or losses.
       </p>
-      <p class="copyright">Built for UCE BIT Campus, Anna University, Tiruchirappalli</p>
+      <p class="copyright">Built by students, for students.</p>
     </div>
   </footer>
 
@@ -92,7 +124,7 @@
       </div>
 
       <form id="sellForm" class="sell-form">
-        <!-- Mandatory Camera / Gallery Photo Upload -->
+        <!-- Mandatory Photo: Upload from Gallery OR Direct Camera -->
         <div class="form-group">
           <label for="itemPhoto">Product Photo <span class="req">*</span></label>
           <input
@@ -105,7 +137,7 @@
           <div id="photoPreviewWrap" class="photo-preview-wrap hidden">
             <img id="photoPreview" alt="Selected item preview" />
           </div>
-          <small class="hint">Take a clear photo with your camera or pick from gallery.</small>
+          <small class="hint">On mobile, this lets you choose Camera or Gallery.</small>
         </div>
 
         <div class="form-group">
@@ -136,11 +168,15 @@
             <label for="itemCategory">Category <span class="req">*</span></label>
             <select id="itemCategory" required>
               <option value="">Select Category</option>
-              <option value="Books">Books</option>
-              <option value="Lab Gear">Lab Gear</option>
-              <option value="Gadgets">Gadgets</option>
-              <option value="Hostel">Hostel</option>
-              <option value="Cycle">Cycle</option>
+              <option value="Books & Notes">Books & Notes</option>
+              <option value="Calculators & Gadgets">Calculators & Gadgets</option>
+              <option value="Lab Gear & Aprons">Lab Gear & Aprons</option>
+              <option value="Drawing & Drafters">Drawing & Drafters</option>
+              <option value="Hostel Essentials">Hostel Essentials</option>
+              <option value="Bicycles">Bicycles</option>
+              <option value="Sports & Fitness">Sports & Fitness</option>
+              <option value="Stationery">Stationery</option>
+              <option value="Other">Other</option>
             </select>
           </div>
         </div>
@@ -149,9 +185,11 @@
           <label for="itemCondition">Condition <span class="req">*</span></label>
           <select id="itemCondition" required>
             <option value="">Select Condition</option>
-            <option value="New">New</option>
-            <option value="Like New">Like New</option>
+            <option value="Brand New (Sealed)">Brand New (Sealed)</option>
+            <option value="Like New (Barely Used)">Like New (Barely Used)</option>
+            <option value="Very Good">Very Good</option>
             <option value="Gently Used">Gently Used</option>
+            <option value="Fair (Minor Wear)">Fair (Minor Wear)</option>
           </select>
         </div>
 
@@ -179,7 +217,7 @@
         </div>
 
         <div class="form-group">
-          <label for="rollNumber">Roll Number <span class="req">*</span></label>
+          <label for="rollNumber">Campus Roll Number <span class="req">*</span></label>
           <input
             type="text"
             id="rollNumber"
@@ -187,7 +225,7 @@
             pattern="8100[0-9]{8}"
             maxlength="12"
             placeholder="e.g., 810025104001"
-            title="Must be a 12-digit UCE BIT Campus roll number starting with 8100"
+            title="Must be a 12-digit campus roll number starting with 8100"
             required
           />
           <small class="hint">Stored for campus accountability only — not shown publicly.</small>
