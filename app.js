@@ -3,6 +3,8 @@ import {
   getFirestore,
   collection,
   addDoc,
+  deleteDoc,
+  doc,
   onSnapshot,
   query,
   orderBy,
@@ -25,12 +27,13 @@ const CLOUDINARY_UPLOAD_PRESET = "senior2junior_unsigned";
 
 // 3. Admin WhatsApp number
 const ADMIN_WHATSAPP = "917092153116";
+const MAX_PHOTOS = 4;
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const itemsCol = collection(db, "items");
 
-// Basic abuse keyword filter (expand as needed)
+// Basic abuse keyword filter
 const BLOCKED_WORDS = ["scam", "fraud", "abuse", "nude", "spam"];
 
 // DOM Elements
@@ -49,12 +52,15 @@ const submitBtn = document.getElementById("submitBtn");
 
 const itemPhotoInput = document.getElementById("itemPhoto");
 const photoPreviewWrap = document.getElementById("photoPreviewWrap");
-const photoPreview = document.getElementById("photoPreview");
 
 // Detail Modal Elements
 const detailModal = document.getElementById("detailModal");
 const closeDetailBtn = document.getElementById("closeDetailBtn");
 const detailImg = document.getElementById("detailImg");
+const prevImgBtn = document.getElementById("prevImgBtn");
+const nextImgBtn = document.getElementById("nextImgBtn");
+const detailImgCounter = document.getElementById("detailImgCounter");
+const detailThumbs = document.getElementById("detailThumbs");
 const detailCondition = document.getElementById("detailCondition");
 const detailCategory = document.getElementById("detailCategory");
 const detailPrice = document.getElementById("detailPrice");
@@ -64,9 +70,14 @@ const detailSellerName = document.getElementById("detailSellerName");
 const detailSellerMeta = document.getElementById("detailSellerMeta");
 const detailWaBtn = document.getElementById("detailWaBtn");
 const detailReportBtn = document.getElementById("detailReportBtn");
+const detailDeleteBtn = document.getElementById("detailDeleteBtn");
 
 let allItems = [];
 let activeCategory = "All";
+let selectedFiles = [];
+let activeDetailItem = null;
+let activeSlideImages = [];
+let activeSlideIndex = 0;
 
 // Sell Modal Controls
 const openSellModal = () => {
@@ -89,10 +100,55 @@ sellModal.addEventListener("click", (e) => {
   if (e.target === sellModal) closeSellModal();
 });
 
-// Detail Modal Controls
+// Multi-Photo Selection & Thumbnail Preview
+function renderPhotoPreviews() {
+  if (selectedFiles.length === 0) {
+    photoPreviewWrap.innerHTML = "";
+    photoPreviewWrap.classList.add("hidden");
+    return;
+  }
+
+  photoPreviewWrap.classList.remove("hidden");
+  photoPreviewWrap.innerHTML = selectedFiles
+    .map((file, idx) => {
+      const url = URL.createObjectURL(file);
+      return `
+        <div class="preview-thumb">
+          <img src="${url}" alt="Preview ${idx + 1}" />
+          <button type="button" class="thumb-remove-btn" data-index="${idx}" aria-label="Remove photo">&times;</button>
+          ${idx === 0 ? `<span class="cover-tag">Cover</span>` : ""}
+        </div>
+      `;
+    })
+    .join("");
+}
+
+itemPhotoInput.addEventListener("change", () => {
+  const newFiles = Array.from(itemPhotoInput.files || []);
+  for (const file of newFiles) {
+    if (selectedFiles.length >= MAX_PHOTOS) {
+      alert(`You can upload a maximum of ${MAX_PHOTOS} photos.`);
+      break;
+    }
+    selectedFiles.push(file);
+  }
+  itemPhotoInput.value = "";
+  renderPhotoPreviews();
+});
+
+photoPreviewWrap.addEventListener("click", (e) => {
+  const btn = e.target.closest(".thumb-remove-btn");
+  if (!btn) return;
+  const idx = Number(btn.dataset.index);
+  selectedFiles.splice(idx, 1);
+  renderPhotoPreviews();
+});
+
+// Detail Modal & Slider Controls
 const closeDetailModal = () => {
   detailModal.classList.add("hidden");
   detailModal.setAttribute("aria-hidden", "true");
+  activeDetailItem = null;
 };
 
 closeDetailBtn.addEventListener("click", closeDetailModal);
@@ -100,7 +156,61 @@ detailModal.addEventListener("click", (e) => {
   if (e.target === detailModal) closeDetailModal();
 });
 
+function updateSliderUI() {
+  const total = activeSlideImages.length;
+  detailImg.src = activeSlideImages[activeSlideIndex] || "";
+  detailImgCounter.textContent = `${activeSlideIndex + 1} / ${total}`;
+
+  const showControls = total > 1;
+  prevImgBtn.classList.toggle("hidden", !showControls);
+  nextImgBtn.classList.toggle("hidden", !showControls);
+  detailImgCounter.classList.toggle("hidden", !showControls);
+  detailThumbs.classList.toggle("hidden", !showControls);
+
+  if (showControls) {
+    detailThumbs.innerHTML = activeSlideImages
+      .map(
+        (url, idx) => `
+          <img
+            src="${escapeHtml(url)}"
+            data-idx="${idx}"
+            class="detail-thumb-item ${idx === activeSlideIndex ? "active" : ""}"
+            alt="Thumbnail ${idx + 1}"
+          />
+        `
+      )
+      .join("");
+  }
+}
+
+prevImgBtn.addEventListener("click", () => {
+  if (activeSlideImages.length <= 1) return;
+  activeSlideIndex =
+    (activeSlideIndex - 1 + activeSlideImages.length) % activeSlideImages.length;
+  updateSliderUI();
+});
+
+nextImgBtn.addEventListener("click", () => {
+  if (activeSlideImages.length <= 1) return;
+  activeSlideIndex = (activeSlideIndex + 1) % activeSlideImages.length;
+  updateSliderUI();
+});
+
+detailThumbs.addEventListener("click", (e) => {
+  const thumb = e.target.closest(".detail-thumb-item");
+  if (!thumb) return;
+  activeSlideIndex = Number(thumb.dataset.idx);
+  updateSliderUI();
+});
+
 function openDetailModal(item) {
+  activeDetailItem = item;
+  activeSlideImages =
+    Array.isArray(item.imageUrls) && item.imageUrls.length > 0
+      ? item.imageUrls
+      : [item.imageUrl];
+  activeSlideIndex = 0;
+
   const waText = encodeURIComponent(
     `Hi, I saw your "${item.title}" (₹${item.price}) on Senior2Junior. Is it still available?`
   );
@@ -108,8 +218,9 @@ function openDetailModal(item) {
     `Report Listing on Senior2Junior:\nItem ID: ${item.id}\nTitle: ${item.title}\nReason: `
   );
 
-  detailImg.src = item.imageUrl;
   detailImg.alt = item.title;
+  updateSliderUI();
+
   detailCondition.textContent = item.condition;
   detailCondition.className = `badge ${getBadgeClass(item.condition)}`;
   detailCondition.style.position = "static";
@@ -126,19 +237,39 @@ function openDetailModal(item) {
   detailModal.setAttribute("aria-hidden", "false");
 }
 
-// Live Photo Preview
-itemPhotoInput.addEventListener("change", () => {
-  const file = itemPhotoInput.files[0];
-  if (!file) {
-    photoPreviewWrap.classList.add("hidden");
+// Delete Listing (Requires matching Roll Number + WhatsApp Number)
+detailDeleteBtn.addEventListener("click", async () => {
+  if (!activeDetailItem) return;
+
+  const enteredRoll = prompt(
+    "To delete this listing, enter the seller's 12-digit Campus Roll Number:"
+  );
+  if (!enteredRoll) return;
+
+  const enteredPhone = prompt(
+    "Now enter the seller's 10-digit WhatsApp Number to confirm:"
+  );
+  if (!enteredPhone) return;
+
+  if (
+    enteredRoll.trim() !== activeDetailItem.rollNumber ||
+    enteredPhone.trim() !== activeDetailItem.phone
+  ) {
+    alert("Roll number or WhatsApp number does not match this listing.");
     return;
   }
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    photoPreview.src = e.target.result;
-    photoPreviewWrap.classList.remove("hidden");
-  };
-  reader.readAsDataURL(file);
+
+  const confirmed = confirm(`Delete "${activeDetailItem.title}" permanently?`);
+  if (!confirmed) return;
+
+  try {
+    await deleteDoc(doc(db, "items", activeDetailItem.id));
+    closeDetailModal();
+    alert("Listing deleted.");
+  } catch (err) {
+    console.error("Delete error:", err);
+    alert("Unable to delete listing. Check Firestore delete rules.");
+  }
 });
 
 // Client-Side Image Compression (Canvas)
@@ -244,6 +375,13 @@ function renderItems() {
   emptyState.classList.add("hidden");
   productGrid.innerHTML = filtered
     .map((item) => {
+      const photos =
+        Array.isArray(item.imageUrls) && item.imageUrls.length > 0
+          ? item.imageUrls
+          : [item.imageUrl];
+      const coverUrl = photos[0];
+      const extraCount = photos.length - 1;
+
       const waText = encodeURIComponent(
         `Hi, I saw your "${item.title}" (₹${item.price}) on Senior2Junior. Is it still available?`
       );
@@ -255,7 +393,7 @@ function renderItems() {
         <article class="card card-clickable" data-id="${escapeHtml(item.id)}">
           <div class="card-img-wrap">
             <img
-              src="${escapeHtml(item.imageUrl)}"
+              src="${escapeHtml(coverUrl)}"
               alt="${escapeHtml(item.title)}"
               class="card-img"
               loading="lazy"
@@ -263,6 +401,11 @@ function renderItems() {
             <span class="badge ${getBadgeClass(item.condition)}">
               ${escapeHtml(item.condition)}
             </span>
+            ${
+              extraCount > 0
+                ? `<span class="photo-count-badge">+${extraCount}</span>`
+                : ""
+            }
           </div>
           <div class="card-body">
             <div class="card-price">₹${Number(item.price).toLocaleString("en-IN")}</div>
@@ -300,7 +443,7 @@ function renderItems() {
     .join("");
 }
 
-// Open Product Detail Modal when clicking anywhere on a card (except buttons/links)
+// Open Product Detail Modal when clicking a card
 productGrid.addEventListener("click", (e) => {
   if (e.target.closest("a")) return;
   const card = e.target.closest(".card");
@@ -314,7 +457,7 @@ const q = query(itemsCol, orderBy("createdAt", "desc"));
 onSnapshot(
   q,
   (snapshot) => {
-    allItems = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+    allItems = snapshot.docs.map((docSnap) => ({ id: docSnap.id, ...docSnap.data() }));
     renderItems();
   },
   (error) => {
@@ -335,11 +478,10 @@ categoryChips.addEventListener("click", (e) => {
   renderItems();
 });
 
-// Form Submit: Validate -> Compress -> Cloudinary -> Firestore
+// Form Submit: Validate -> Compress all -> Parallel Upload -> Firestore
 sellForm.addEventListener("submit", async (e) => {
   e.preventDefault();
 
-  const file = itemPhotoInput.files[0];
   const title = document.getElementById("itemTitle").value.trim();
   const price = Number(document.getElementById("itemPrice").value);
   const category = document.getElementById("itemCategory").value;
@@ -351,8 +493,8 @@ sellForm.addEventListener("submit", async (e) => {
   const dept = document.getElementById("sellerDept").value;
   const phone = document.getElementById("sellerPhone").value.trim();
 
-  if (!file) {
-    alert("Please upload a product photo.");
+  if (selectedFiles.length === 0) {
+    alert("Please upload at least 1 product photo.");
     return;
   }
 
@@ -372,11 +514,17 @@ sellForm.addEventListener("submit", async (e) => {
   }
 
   submitBtn.disabled = true;
-  submitBtn.textContent = "Uploading & Posting...";
+  submitBtn.textContent = `Uploading ${selectedFiles.length} photo${
+    selectedFiles.length > 1 ? "s" : ""
+  }...`;
 
   try {
-    const compressedBlob = await compressImage(file);
-    const imageUrl = await uploadToCloudinary(compressedBlob);
+    const imageUrls = await Promise.all(
+      selectedFiles.map(async (file) => {
+        const blob = await compressImage(file);
+        return uploadToCloudinary(blob);
+      })
+    );
 
     await addDoc(itemsCol, {
       title,
@@ -389,14 +537,16 @@ sellForm.addEventListener("submit", async (e) => {
       year,
       dept,
       phone,
-      imageUrl,
+      imageUrl: imageUrls[0], // cover image (backward compatibility)
+      imageUrls,
       status: "approved",
       reported: false,
       createdAt: serverTimestamp()
     });
 
     sellForm.reset();
-    photoPreviewWrap.classList.add("hidden");
+    selectedFiles = [];
+    renderPhotoPreviews();
     closeSellModal();
   } catch (err) {
     console.error("Submit error:", err);

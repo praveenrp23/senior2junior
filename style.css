@@ -1,15 +1,14 @@
 :root {
-  /* Extracted directly from senior2junior-logo.svg */
-  --bg: #fdfaf3;            /* Soft warm cream */
-  --surface: #ffffff;       /* Crisp white */
-  --surface-cream: #f6eedc; /* Warm pill / card accent */
+  --bg: #fdfaf3;
+  --surface: #ffffff;
+  --surface-cream: #f6eedc;
   --pill-bg: #efe6d5;
   --pill-hover: #e5d8be;
-  --terracotta: #a74a33;    /* Primary brand color */
+  --terracotta: #a74a33;
   --terracotta-dark: #873724;
-  --yellow: #f3c451;        /* Secondary highlight */
+  --yellow: #f3c451;
   --yellow-soft: #fff2cc;
-  --text-main: #231915;     /* Warm charcoal-brown */
+  --text-main: #231915;
   --text-muted: #6c5d54;
   --border: #e8dfd0;
   --whatsapp: #16a34a;
@@ -39,7 +38,7 @@ body {
   padding: 0 20px;
 }
 
-/* Big Pinterest-Style Sticky Header */
+/* Sticky Header */
 .navbar {
   position: sticky;
   top: 0;
@@ -203,7 +202,7 @@ body {
   min-height: calc(100vh - 200px);
 }
 
-/* Split Pinterest-style Hero */
+/* Split Hero */
 .hero {
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;
@@ -388,6 +387,18 @@ body {
 .badge-like-new { background: var(--terracotta); }
 .badge-gently-used { background: #7a5c2e; }
 
+.photo-count-badge {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  background: rgba(35, 25, 21, 0.75);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
 .card-body {
   padding: 14px 16px 16px;
   display: flex;
@@ -438,14 +449,20 @@ body {
   gap: 6px;
 }
 
-.report-link {
+.report-link,
+.delete-link {
   text-align: center;
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   color: var(--text-muted);
   text-decoration: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
 }
 
-.report-link:hover {
+.report-link:hover,
+.delete-link:hover {
   color: var(--danger);
   text-decoration: underline;
 }
@@ -586,19 +603,57 @@ body {
   background: var(--surface-cream) !important;
 }
 
-.photo-preview-wrap {
-  margin-top: 6px;
-  border-radius: 14px;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  max-height: 180px;
+/* Multi-photo Preview Strip inside Sell Modal */
+.photo-preview-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin-top: 8px;
+  padding-bottom: 4px;
 }
 
-.photo-preview-wrap img {
+.preview-thumb {
+  position: relative;
+  flex: 0 0 82px;
+  height: 82px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid var(--border);
+}
+
+.preview-thumb img {
   width: 100%;
-  height: 180px;
+  height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.thumb-remove-btn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(35, 25, 21, 0.82);
+  color: #fff;
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cover-tag {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(167, 74, 51, 0.88);
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-align: center;
+  padding: 2px 0;
 }
 
 .hint {
@@ -612,7 +667,7 @@ body {
   margin: 4px 0;
 }
 
-/* Product Detail Modal - Scrollable & Clean */
+/* Product Detail Modal - Scrollable & Slider */
 .detail-modal {
   position: relative;
   max-width: 600px;
@@ -633,9 +688,10 @@ body {
 }
 
 .detail-img-wrap {
+  position: relative;
   width: 100%;
   background: var(--surface-cream);
-  max-height: 300px;
+  height: 300px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -644,13 +700,67 @@ body {
 
 .detail-img {
   width: 100%;
-  max-height: 300px;
+  height: 100%;
   object-fit: contain;
   display: block;
 }
 
+.slider-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--text-main);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.slider-prev { left: 12px; }
+.slider-next { right: 12px; }
+
+.img-counter {
+  position: absolute;
+  bottom: 10px;
+  right: 12px;
+  background: rgba(35, 25, 21, 0.72);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.detail-thumbs {
+  display: flex;
+  gap: 8px;
+  padding: 10px 24px 0;
+  overflow-x: auto;
+}
+
+.detail-thumb-item {
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  object-fit: cover;
+  cursor: pointer;
+  border: 2px solid transparent;
+  opacity: 0.65;
+  transition: all 0.15s;
+}
+
+.detail-thumb-item.active {
+  border-color: var(--terracotta);
+  opacity: 1;
+}
+
 .detail-body {
-  padding: 20px 24px 26px;
+  padding: 18px 24px 26px;
 }
 
 .detail-badges {
@@ -711,6 +821,13 @@ body {
   gap: 10px;
 }
 
+.detail-secondary-links {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 2px;
+}
+
 .hidden {
   display: none !important;
 }
@@ -744,7 +861,6 @@ body {
     gap: 12px;
   }
 
-  /* Fix WhatsApp button overflow on narrow 2-column mobile cards */
   .card-body {
     padding: 10px 10px 12px;
   }
@@ -759,5 +875,9 @@ body {
 
   .detail-body {
     padding: 16px 18px 22px;
+  }
+
+  .detail-thumbs {
+    padding: 10px 18px 0;
   }
 }

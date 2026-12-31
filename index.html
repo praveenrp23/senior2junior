@@ -3,11 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Senior2Junior - Campus Student Marketplace</title>
+  <title>Senior2Junior — Campus Student Marketplace</title>
   <link rel="icon" type="image/svg+xml" href="./senior2junior-logo.svg?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <!-- Bold modern geometric font (very close to Pinterest's clean display feel) -->
   <link
     href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
@@ -28,7 +27,7 @@
           type="text"
           id="searchInput"
           class="search-input"
-          placeholder="Search Senior2Junior..."
+          placeholder="Search books, calculator, drafter, cycle, lab coat..."
         />
       </div>
 
@@ -75,7 +74,7 @@
       </div>
     </section>
 
-    <!-- Category Filters (Expanded) -->
+    <!-- Category Filters -->
     <section class="controls" id="feedSection">
       <div class="category-chips" id="categoryChips">
         <button class="chip active" data-category="All">All</button>
@@ -124,20 +123,18 @@
       </div>
 
       <form id="sellForm" class="sell-form">
-        <!-- Mandatory Photo: Upload from Gallery OR Direct Camera -->
+        <!-- Multiple Photos Upload (1 required, max 4) -->
         <div class="form-group">
-          <label for="itemPhoto">Product Photo <span class="req">*</span></label>
+          <label for="itemPhoto">Product Photos (1 to 4) <span class="req">*</span></label>
           <input
             type="file"
             id="itemPhoto"
             accept="image/*"
+            multiple
             class="file-input"
-            required
           />
-          <div id="photoPreviewWrap" class="photo-preview-wrap hidden">
-            <img id="photoPreview" alt="Selected item preview" />
-          </div>
-          <small class="hint">Upload the Product image</small>
+          <div id="photoPreviewWrap" class="photo-preview-strip hidden"></div>
+          <small class="hint">First photo will be the cover image. Tap × on any preview to remove.</small>
         </div>
 
         <div class="form-group">
@@ -228,7 +225,7 @@
             title="Must be a 12-digit campus roll number starting with 8100"
             required
           />
-          
+          <small class="hint">Used for campus accountability & deleting your listing later.</small>
         </div>
 
         <div class="form-row">
@@ -277,7 +274,7 @@
             placeholder="10-digit WhatsApp number"
             required
           />
-          
+          <small class="hint">Hidden behind the Chat on WhatsApp button.</small>
         </div>
 
         <button type="submit" id="submitBtn" class="btn btn-primary btn-block">
@@ -286,13 +283,21 @@
       </form>
     </div>
   </div>
-    <!-- Product Detail Modal -->
+
+  <!-- Product Detail Modal (with Multi-Photo Slider & Delete Option) -->
   <div id="detailModal" class="modal-overlay hidden" aria-hidden="true">
     <div class="modal-content detail-modal">
       <button id="closeDetailBtn" class="close-btn detail-close" aria-label="Close details">&times;</button>
+
       <div class="detail-img-wrap">
+        <button id="prevImgBtn" class="slider-btn slider-prev hidden" aria-label="Previous photo">&lsaquo;</button>
         <img id="detailImg" class="detail-img" alt="Product image" />
+        <button id="nextImgBtn" class="slider-btn slider-next hidden" aria-label="Next photo">&rsaquo;</button>
+        <span id="detailImgCounter" class="img-counter hidden">1 / 1</span>
       </div>
+
+      <div id="detailThumbs" class="detail-thumbs hidden"></div>
+
       <div class="detail-body">
         <div class="detail-badges">
           <span id="detailCondition" class="badge" style="position:static;"></span>
@@ -309,9 +314,14 @@
           <a id="detailWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-block">
             Chat on WhatsApp
           </a>
-          <a id="detailReportBtn" href="#" target="_blank" rel="noopener noreferrer" class="report-link">
-            Report listing
-          </a>
+          <div class="detail-secondary-links">
+            <a id="detailReportBtn" href="#" target="_blank" rel="noopener noreferrer" class="report-link">
+              Report listing
+            </a>
+            <button id="detailDeleteBtn" type="button" class="delete-link">
+              Delete listing
+            </button>
+          </div>
         </div>
       </div>
     </div>
