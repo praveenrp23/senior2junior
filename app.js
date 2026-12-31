@@ -345,20 +345,35 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
-// Render Filtered Cards
+// Render Filtered Cards (with smart search & singular/plural matching)
 function renderItems() {
   const term = searchInput.value.trim().toLowerCase();
+  const words = term.split(/\s+/).filter(Boolean);
 
   const filtered = allItems.filter((item) => {
     if (item.status && item.status !== "approved") return false;
     const matchesCat =
       activeCategory === "All" || item.category === activeCategory;
+
+    const searchableText = [
+      item.title,
+      item.category,
+      item.desc,
+      item.dept,
+      item.sellerName,
+      item.condition
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+
     const matchesSearch =
-      !term ||
-      item.title?.toLowerCase().includes(term) ||
-      item.category?.toLowerCase().includes(term) ||
-      item.dept?.toLowerCase().includes(term) ||
-      item.sellerName?.toLowerCase().includes(term);
+      words.length === 0 ||
+      words.every((w) => {
+        const singular = w.endsWith("s") && w.length > 3 ? w.slice(0, -1) : w;
+        return searchableText.includes(w) || searchableText.includes(singular);
+      });
+
     return matchesCat && matchesSearch;
   });
 
@@ -466,9 +481,21 @@ onSnapshot(
   }
 );
 
-// Search & Category Events
+// Search Events (Live filter + Enter key scrolls to results)
 searchInput.addEventListener("input", renderItems);
+searchInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    renderItems();
+    const feedSection = document.getElementById("feedSection");
+    if (feedSection) {
+      feedSection.scrollIntoView({ behavior: "smooth" });
+    }
+    searchInput.blur();
+  }
+});
 
+// Category Filter Events
 categoryChips.addEventListener("click", (e) => {
   const chip = e.target.closest(".chip");
   if (!chip) return;
