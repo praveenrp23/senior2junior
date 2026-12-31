@@ -9,7 +9,7 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// 1. Replace with your Firebase project config
+// 1. Firebase project config
 const firebaseConfig = {
   apiKey: "AIzaSyBAtCevDa0j0ghSSJdczMQZgSVkPhE620k",
   authDomain: "senior2junior-1e782.firebaseapp.com",
@@ -19,11 +19,11 @@ const firebaseConfig = {
   appId: "1:1089002245998:web:502369e15cd53f4b383b7f"
 };
 
-// 2. Replace with your Cloudinary Unsigned Upload details
+// 2. Cloudinary Unsigned Upload details
 const CLOUDINARY_CLOUD_NAME = "mqoshhew";
 const CLOUDINARY_UPLOAD_PRESET = "senior2junior_unsigned";
 
-// 3. Replace with your Admin WhatsApp number (with country code, e.g., 919876543210)
+// 3. Admin WhatsApp number
 const ADMIN_WHATSAPP = "917092153116";
 
 const app = initializeApp(firebaseConfig);
@@ -42,6 +42,7 @@ const categoryChips = document.getElementById("categoryChips");
 
 const sellModal = document.getElementById("sellModal");
 const openModalBtn = document.getElementById("openModalBtn");
+const heroSellBtn = document.getElementById("heroSellBtn");
 const closeModalBtn = document.getElementById("closeModalBtn");
 const sellForm = document.getElementById("sellForm");
 const submitBtn = document.getElementById("submitBtn");
@@ -50,33 +51,80 @@ const itemPhotoInput = document.getElementById("itemPhoto");
 const photoPreviewWrap = document.getElementById("photoPreviewWrap");
 const photoPreview = document.getElementById("photoPreview");
 
+// Detail Modal Elements
+const detailModal = document.getElementById("detailModal");
+const closeDetailBtn = document.getElementById("closeDetailBtn");
+const detailImg = document.getElementById("detailImg");
+const detailCondition = document.getElementById("detailCondition");
+const detailCategory = document.getElementById("detailCategory");
+const detailPrice = document.getElementById("detailPrice");
+const detailTitle = document.getElementById("detailTitle");
+const detailDesc = document.getElementById("detailDesc");
+const detailSellerName = document.getElementById("detailSellerName");
+const detailSellerMeta = document.getElementById("detailSellerMeta");
+const detailWaBtn = document.getElementById("detailWaBtn");
+const detailReportBtn = document.getElementById("detailReportBtn");
+
 let allItems = [];
 let activeCategory = "All";
 
-// Modal Controls
-openModalBtn.addEventListener("click", () => {
+// Sell Modal Controls
+const openSellModal = () => {
   sellModal.classList.remove("hidden");
   sellModal.setAttribute("aria-hidden", "false");
-});
+};
 
-const heroSellBtn = document.getElementById("heroSellBtn");
-if (heroSellBtn) {
-  heroSellBtn.addEventListener("click", () => {
-    sellModal.classList.remove("hidden");
-    sellModal.setAttribute("aria-hidden", "false");
-  });
-}
-
-
-const closeModal = () => {
+const closeSellModal = () => {
   sellModal.classList.add("hidden");
   sellModal.setAttribute("aria-hidden", "true");
 };
 
-closeModalBtn.addEventListener("click", closeModal);
+openModalBtn.addEventListener("click", openSellModal);
+if (heroSellBtn) {
+  heroSellBtn.addEventListener("click", openSellModal);
+}
+
+closeModalBtn.addEventListener("click", closeSellModal);
 sellModal.addEventListener("click", (e) => {
-  if (e.target === sellModal) closeModal();
+  if (e.target === sellModal) closeSellModal();
 });
+
+// Detail Modal Controls
+const closeDetailModal = () => {
+  detailModal.classList.add("hidden");
+  detailModal.setAttribute("aria-hidden", "true");
+};
+
+closeDetailBtn.addEventListener("click", closeDetailModal);
+detailModal.addEventListener("click", (e) => {
+  if (e.target === detailModal) closeDetailModal();
+});
+
+function openDetailModal(item) {
+  const waText = encodeURIComponent(
+    `Hi, I saw your "${item.title}" (₹${item.price}) on Senior2Junior. Is it still available?`
+  );
+  const reportText = encodeURIComponent(
+    `Report Listing on Senior2Junior:\nItem ID: ${item.id}\nTitle: ${item.title}\nReason: `
+  );
+
+  detailImg.src = item.imageUrl;
+  detailImg.alt = item.title;
+  detailCondition.textContent = item.condition;
+  detailCondition.className = `badge ${getBadgeClass(item.condition)}`;
+  detailCondition.style.position = "static";
+  detailCategory.textContent = item.category;
+  detailPrice.textContent = `₹${Number(item.price).toLocaleString("en-IN")}`;
+  detailTitle.textContent = item.title;
+  detailDesc.textContent = item.desc || "No additional description provided.";
+  detailSellerName.textContent = item.sellerName;
+  detailSellerMeta.textContent = `${item.dept} • ${item.year}`;
+  detailWaBtn.href = `https://wa.me/91${item.phone}?text=${waText}`;
+  detailReportBtn.href = `https://wa.me/${ADMIN_WHATSAPP}?text=${reportText}`;
+
+  detailModal.classList.remove("hidden");
+  detailModal.setAttribute("aria-hidden", "false");
+}
 
 // Live Photo Preview
 itemPhotoInput.addEventListener("change", () => {
@@ -93,7 +141,7 @@ itemPhotoInput.addEventListener("change", () => {
   reader.readAsDataURL(file);
 });
 
-// Basic Client-Side Image Compression (Canvas)
+// Client-Side Image Compression (Canvas)
 async function compressImage(file, maxWidth = 900, quality = 0.78) {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -150,8 +198,10 @@ function containsBlockedWord(text) {
 
 // Condition Badge Helper
 function getBadgeClass(condition) {
-  if (condition === "New") return "badge-new";
-  if (condition === "Like New") return "badge-like-new";
+  if (condition && condition.startsWith("Brand New")) return "badge-new";
+  if (condition && (condition.startsWith("Like New") || condition === "Very Good")) {
+    return "badge-like-new";
+  }
   return "badge-gently-used";
 }
 
@@ -181,8 +231,9 @@ function renderItems() {
     return matchesCat && matchesSearch;
   });
 
-  itemCount.textContent = `${filtered.length} ${filtered.length === 1 ? "item" : "items"
-    } available`;
+  itemCount.textContent = `${filtered.length} ${
+    filtered.length === 1 ? "item" : "items"
+  } available`;
 
   if (filtered.length === 0) {
     productGrid.innerHTML = "";
@@ -201,7 +252,7 @@ function renderItems() {
       );
 
       return `
-        <article class="card">
+        <article class="card card-clickable" data-id="${escapeHtml(item.id)}">
           <div class="card-img-wrap">
             <img
               src="${escapeHtml(item.imageUrl)}"
@@ -216,10 +267,11 @@ function renderItems() {
           <div class="card-body">
             <div class="card-price">₹${Number(item.price).toLocaleString("en-IN")}</div>
             <h3 class="card-title">${escapeHtml(item.title)}</h3>
-            ${item.desc
-          ? `<p class="card-desc">${escapeHtml(item.desc)}</p>`
-          : ""
-        }
+            ${
+              item.desc
+                ? `<p class="card-desc">${escapeHtml(item.desc)}</p>`
+                : ""
+            }
             <p class="card-seller">
               ${escapeHtml(item.sellerName)} • ${escapeHtml(item.dept)} (${escapeHtml(item.year)})
             </p>
@@ -247,6 +299,15 @@ function renderItems() {
     })
     .join("");
 }
+
+// Open Product Detail Modal when clicking anywhere on a card (except buttons/links)
+productGrid.addEventListener("click", (e) => {
+  if (e.target.closest("a")) return;
+  const card = e.target.closest(".card");
+  if (!card) return;
+  const item = allItems.find((i) => i.id === card.dataset.id);
+  if (item) openDetailModal(item);
+});
 
 // Real-Time Firestore Listener
 const q = query(itemsCol, orderBy("createdAt", "desc"));
@@ -300,7 +361,6 @@ sellForm.addEventListener("submit", async (e) => {
     return;
   }
 
-
   if (!/^\d{10}$/.test(phone)) {
     alert("Please enter a valid 10-digit WhatsApp number.");
     return;
@@ -337,7 +397,7 @@ sellForm.addEventListener("submit", async (e) => {
 
     sellForm.reset();
     photoPreviewWrap.classList.add("hidden");
-    closeModal();
+    closeSellModal();
   } catch (err) {
     console.error("Submit error:", err);
     alert(err.message || "Failed to post item. Please try again.");

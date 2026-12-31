@@ -286,6 +286,36 @@
       </form>
     </div>
   </div>
+    <!-- Product Detail Modal -->
+  <div id="detailModal" class="modal-overlay hidden" aria-hidden="true">
+    <div class="modal-content detail-modal">
+      <button id="closeDetailBtn" class="close-btn detail-close" aria-label="Close details">&times;</button>
+      <div class="detail-img-wrap">
+        <img id="detailImg" class="detail-img" alt="Product image" />
+      </div>
+      <div class="detail-body">
+        <div class="detail-badges">
+          <span id="detailCondition" class="badge" style="position:static;"></span>
+          <span id="detailCategory" class="detail-chip"></span>
+        </div>
+        <div id="detailPrice" class="detail-price"></div>
+        <h2 id="detailTitle" class="detail-title"></h2>
+        <p id="detailDesc" class="detail-desc"></p>
+        <div class="detail-seller-box">
+          <strong id="detailSellerName"></strong>
+          <span id="detailSellerMeta"></span>
+        </div>
+        <div class="detail-actions">
+          <a id="detailWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-block">
+            Chat on WhatsApp
+          </a>
+          <a id="detailReportBtn" href="#" target="_blank" rel="noopener noreferrer" class="report-link">
+            Report listing
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script type="module" src="app.js"></script>
 </body>
