@@ -3,83 +3,248 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Senior2Junior | UCE BIT Campus Buy & Sell</title>
+  <title>Senior2Junior — UCE BIT Campus Marketplace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Navbar -->
+  <!-- Sticky Navbar -->
   <header class="navbar">
-    <div class="nav-content">
-      <h1 class="logo">Senior<span>2</span>Junior</h1>
-      <button id="openSellModal" class="btn-sell">+ Sell Item</button>
+    <div class="container nav-content">
+      <a href="#" class="brand">
+        Senior<span>2</span>Junior
+      </a>
+      <button id="openModalBtn" class="btn btn-primary">+ Sell Item</button>
     </div>
   </header>
 
-  <!-- Main Container -->
-  <main class="container">
-    <!-- Search Bar -->
-    <div class="search-box">
-      <input
-        type="text"
-        id="searchInput"
-        placeholder="Search books, calculator, lab coat, cycle..."
-      />
-    </div>
-
-    <!-- Category Filter Chips -->
-    <div class="categories" id="categoryFilters">
-      <button class="chip active" data-category="All">All</button>
-      <button class="chip" data-category="Books">Books</button>
-      <button class="chip" data-category="Lab Gear">Lab Gear</button>
-      <button class="chip" data-category="Gadgets">Gadgets</button>
-      <button class="chip" data-category="Hostel">Hostel</button>
-      <button class="chip" data-category="Cycle">Cycle</button>
-    </div>
-
-    <!-- Items Grid -->
-    <section id="itemsGrid" class="items-grid">
-      <p style="color:#64748b; grid-column:1/-1; text-align:center; padding:24px 0;">Loading items...</p>
+  <main class="container main-content">
+    <!-- Hero / Introduction Section -->
+    <section class="hero">
+      <span class="hero-badge">UCE BIT Campus Exclusive</span>
+      <h1 class="hero-title">Buy & Sell Campus Essentials Directly</h1>
+      <p class="hero-subtitle">
+        A student-to-student marketplace connecting <strong>seniors</strong> who want to sell unused books, lab gear, cycles & hostel items with <strong>juniors</strong> looking for them at lower prices.
+      </p>
+      <div class="hero-steps">
+        <div class="step-pill"><strong>1.</strong> Browse or Search</div>
+        <div class="step-pill"><strong>2.</strong> Chat on WhatsApp</div>
+        <div class="step-pill"><strong>3.</strong> Meet & Exchange on Campus</div>
+      </div>
     </section>
 
-    <!-- Trust Disclaimer -->
-    <footer class="footer">
-      <p>Only for UCE BIT Campus students. Meet in public campus spots (Main Block / Canteen) to inspect & pay safely.</p>
-    </footer>
+    <!-- Search & Category Filters -->
+    <section class="controls">
+      <div class="search-wrapper">
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search books, calculator, drafter, cycle, or dept..."
+        />
+      </div>
+
+      <div class="category-chips" id="categoryChips">
+        <button class="chip active" data-category="All">All</button>
+        <button class="chip" data-category="Books">Books</button>
+        <button class="chip" data-category="Lab Gear">Lab Gear</button>
+        <button class="chip" data-category="Gadgets">Gadgets</button>
+        <button class="chip" data-category="Hostel">Hostel</button>
+        <button class="chip" data-category="Cycle">Cycle</button>
+      </div>
+    </section>
+
+    <!-- Status / Count Bar -->
+    <div class="feed-meta">
+      <span id="itemCount">Loading items...</span>
+    </div>
+
+    <!-- Product Grid -->
+    <section id="productGrid" class="product-grid"></section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="empty-state hidden">
+      <p>No items found matching your search.</p>
+    </div>
   </main>
 
-  <!-- Post an Ad Modal -->
-  <div id="sellModal" class="modal hidden">
+  <!-- Safety Disclaimer Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p class="disclaimer">
+        <strong>Campus Safety Note:</strong> Senior2Junior only connects UCE BIT Campus students. There is no delivery or logistics—please meet in common campus spots (Admin Block / Canteen), inspect items thoroughly before paying, and exchange directly. Senior2Junior is not responsible for disputes or losses.
+      </p>
+      <p class="copyright">Built for UCE BIT Campus, Anna University, Tiruchirappalli</p>
+    </div>
+  </footer>
+
+  <!-- Post an Item Modal -->
+  <div id="sellModal" class="modal-overlay hidden" aria-hidden="true">
     <div class="modal-content">
       <div class="modal-header">
-        <h2>Post an Item</h2>
-        <button id="closeSellModal" class="close-btn">&times;</button>
+        <h2>Sell an Item</h2>
+        <button id="closeModalBtn" class="close-btn" aria-label="Close modal">&times;</button>
       </div>
-      <form id="sellForm">
-        <input type="text" id="itemTitle" placeholder="Item Name (e.g., Casio fx-991EX)" required />
-        <input type="number" id="itemPrice" placeholder="Price (₹)" min="1" required />
 
-        <select id="itemCategory" required>
-          <option value="" disabled selected>Select Category</option>
-          <option value="Books">Books</option>
-          <option value="Lab Gear">Lab Gear</option>
-          <option value="Gadgets">Gadgets</option>
-          <option value="Hostel">Hostel</option>
-          <option value="Cycle">Cycle</option>
-        </select>
+      <form id="sellForm" class="sell-form">
+        <!-- Mandatory Camera / Gallery Photo Upload -->
+        <div class="form-group">
+          <label for="itemPhoto">Product Photo <span class="req">*</span></label>
+          <input
+            type="file"
+            id="itemPhoto"
+            accept="image/*"
+            class="file-input"
+            required
+          />
+          <div id="photoPreviewWrap" class="photo-preview-wrap hidden">
+            <img id="photoPreview" alt="Selected item preview" />
+          </div>
+          <small class="hint">Take a clear photo with your camera or pick from gallery.</small>
+        </div>
 
-        <select id="itemCondition" required>
-          <option value="" disabled selected>Condition</option>
-          <option value="New">New / Unused</option>
-          <option value="Like New">Like New</option>
-          <option value="Gently Used">Gently Used</option>
-        </select>
+        <div class="form-group">
+          <label for="itemTitle">Item Title <span class="req">*</span></label>
+          <input
+            type="text"
+            id="itemTitle"
+            maxlength="80"
+            placeholder="e.g., Casio fx-991EX Calculator"
+            required
+          />
+        </div>
 
-        <input type="text" id="sellerName" placeholder="Your Name & Dept/Year (e.g., Ravi - CSE 3rd Yr)" required />
-        <input type="tel" id="sellerPhone" placeholder="WhatsApp Number (10 digits)" pattern="[0-9]{10}" required />
-        <input type="url" id="itemImage" placeholder="Image URL (Optional)" />
-        <textarea id="itemDesc" rows="3" placeholder="Short description (optional)..."></textarea>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="itemPrice">Price (₹) <span class="req">*</span></label>
+            <input
+              type="number"
+              id="itemPrice"
+              min="1"
+              max="100000"
+              placeholder="e.g., 750"
+              required
+            />
+          </div>
 
-        <button type="submit" class="btn-submit">Post Ad Now</button>
+          <div class="form-group">
+            <label for="itemCategory">Category <span class="req">*</span></label>
+            <select id="itemCategory" required>
+              <option value="">Select Category</option>
+              <option value="Books">Books</option>
+              <option value="Lab Gear">Lab Gear</option>
+              <option value="Gadgets">Gadgets</option>
+              <option value="Hostel">Hostel</option>
+              <option value="Cycle">Cycle</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="itemCondition">Condition <span class="req">*</span></label>
+          <select id="itemCondition" required>
+            <option value="">Select Condition</option>
+            <option value="New">New</option>
+            <option value="Like New">Like New</option>
+            <option value="Gently Used">Gently Used</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="itemDesc">Short Description (Optional)</label>
+          <textarea
+            id="itemDesc"
+            rows="2"
+            maxlength="200"
+            placeholder="Any defects, accessories included, etc."
+          ></textarea>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="form-group">
+          <label for="sellerName">Your Name <span class="req">*</span></label>
+          <input
+            type="text"
+            id="sellerName"
+            maxlength="50"
+            placeholder="e.g., Karthik R"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="rollNumber">Roll Number <span class="req">*</span></label>
+          <input
+            type="text"
+            id="rollNumber"
+            inputmode="numeric"
+            pattern="8100[0-9]{8}"
+            maxlength="12"
+            placeholder="e.g., 810025104001"
+            title="Must be a 12-digit UCE BIT Campus roll number starting with 8100"
+            required
+          />
+          <small class="hint">Stored for campus accountability only — not shown publicly.</small>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="sellerYear">Year <span class="req">*</span></label>
+            <select id="sellerYear" required>
+              <option value="">Select Year</option>
+              <option value="1st Year">1st Year</option>
+              <option value="2nd Year">2nd Year</option>
+              <option value="3rd Year">3rd Year</option>
+              <option value="4th Year">4th Year</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="sellerDept">Department <span class="req">*</span></label>
+            <select id="sellerDept" required>
+              <option value="">Select Department</option>
+              <option value="CSE">CSE</option>
+              <option value="IT">IT</option>
+              <option value="CSE-AIML">CSE-AIML</option>
+              <option value="DS">DS</option>
+              <option value="EEE">EEE</option>
+              <option value="ELC">ELC</option>
+              <option value="VLSI">VLSI</option>
+              <option value="ECE">ECE</option>
+              <option value="MECH">MECH</option>
+              <option value="AUTOMOBILE">AUTOMOBILE</option>
+              <option value="SMART MANUFACTURING">SMART MANUFACTURING</option>
+              <option value="BIOTECH">BIOTECH</option>
+              <option value="PHARMA">PHARMA</option>
+              <option value="CIVIL">CIVIL</option>
+              <option value="OTHER">OTHER</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="sellerPhone">WhatsApp Number <span class="req">*</span></label>
+          <input
+            type="tel"
+            id="sellerPhone"
+            inputmode="numeric"
+            pattern="[0-9]{10}"
+            maxlength="10"
+            placeholder="10-digit WhatsApp number"
+            required
+          />
+          <small class="hint">Hidden behind the Chat on WhatsApp button.</small>
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn btn-primary btn-block">
+          Post Item
+        </button>
       </form>
     </div>
   </div>
